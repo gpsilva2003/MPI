@@ -12,7 +12,7 @@ MPI_Status estado;
     MPI_Comm_rank(MPI_COMM_WORLD, &meu_ranque);
     if (meu_ranque == origem) {
     /* Escolhe uma quantidade aleatória de inteiros para enviar para o processo 1 */
-        srand(argc);
+        srand(MPI_Wtime());
         total_num = (rand() / (float)RAND_MAX) * MAX;
     /* Envia a quantidade de inteiros para o processo 1 */
         MPI_Send(numeros, total_num, MPI_INT, destino, etiq, MPI_COMM_WORLD);

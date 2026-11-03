@@ -22,8 +22,7 @@ char maquina[MPI_MAX_PROCESSOR_NAME];
     MPI_Get_processor_name(maquina, &aux);
     printf("Número de tarefas = %d Meu ranque = %d Executando em  %s\n", num_procs, meu_ranque, maquina);
     tempo_final = MPI_Wtime();
-    if (meu_ranque == 0)
-    	printf("Foram gastos %3.6f segundos com precisão de %3.3e segundos\n",tempo_final-tempo_inicial, MPI_Wtick());
+    printf("Foram gastos %3.6f segundos com precisão de %3.3e segundos\n",tempo_final-tempo_inicial, MPI_Wtick());
     /* Finaliza o MPI */
     MPI_Finalize();
     return(0);

@@ -3,7 +3,7 @@
 #include "mpi.h"
 #define MAX 100
 
-int main(int argc, char *argv[]) { /* mpi_aleatorio.c  */
+int main(int argc, char *argv[]) { /* mpi_status.c  */
 int meu_ranque, total_num, etiq = 0;
 int origem=0, destino=1, numeros[MAX];
 MPI_Status estado;
@@ -12,7 +12,7 @@ MPI_Status estado;
     MPI_Comm_rank(MPI_COMM_WORLD, &meu_ranque);
     if (meu_ranque == origem) {
     /* Escolhe uma quantidade aleatória de inteiros para enviar para o processo 1 */
-        srand(MPI_Wtime());
+        srand(argc);
         total_num = (rand() / (float)RAND_MAX) * MAX;
     /* Envia a quantidade de inteiros para o processo 1 */
         MPI_Send(numeros, total_num, MPI_INT, destino, etiq, MPI_COMM_WORLD);

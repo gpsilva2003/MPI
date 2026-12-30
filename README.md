@@ -1,390 +1,303 @@
 # MPI
 
-Este respositório apresenta os códigos fontes utilizados no livro de 
-Programação Paralela - Editora Casa do Código - 2022. Adicionalmente 
-apresentamos um texto de apoio para a preparação do ambiente de 
-execução.
+Este repositório apresenta os códigos-fonte utilizados no livro
+*Programação Paralela e Distribuída com MPI, OpenMP e OpenACC*
+(Casa do Código, 2022), além de um roteiro para preparar o ambiente
+de execução.
+
+Portal do livro e recursos educacionais:
+<https://programacao-paralela-e-distribuida.github.io/>.
+
+## Primeiro exemplo
+
+Após a instalação do MPI, a partir do diretório raiz deste repositório,
+compile e execute o exemplo [mpi_simples.c](src/mpi_simples.c):
+
+```bash
+mpicc -O2 -o mpi_simples src/mpi_simples.c
+mpiexec -n 4 ./mpi_simples
+```
+
+O processo de ranque 0 recebe uma mensagem de cada um dos outros três
+processos. A ordem de chegada das mensagens pode variar entre execuções.
 
 ## Preparação do ambiente de execução MPI
 
-Apresentamos aqui um breve roteiro sobre a instalação e configuração da
-biblioteca MPI, assim como executar um programa MPI em algumas
-distribuições de sistemas operacionais Posix.
+### Introdução
 
-### Introdução 
+O MPI (*Message Passing Interface*) é um padrão de interface para a
+programação paralela com troca de mensagens. Não é uma implementação
+específica: diferentes bibliotecas implementam as rotinas e os tipos
+definidos pelo padrão.
 
-Primeiro devemos considerar que há várias implementações disponíveis
-para o MPI, algumas gratuitas e outras comerciais. O processador e a
-rede de interconexão utilizados pelo sistema onde as aplicações serão
-executadas são alguns dos fatores a serem considerados na escolha da
-distribuição adequada de MPI. Eventualmente, algumas distribuições
-suportam mais de um tipo de processador ou de interface de rede, o que
-lhes confere uma possibilidade maior de adequação às características do
-seu ambiente.
+Entre as principais implementações estão:
 
-É importante observar que a arquitetura dos processadores muda de
-geração para geração, com a inclusão de novas instruções e facilidades.
-Uma tendência muito comum tem sido a melhoria das capacidade de
-processamento vetorial do processadores, o que tem grande impacto no
-desempenho final das aplicações científicas.
+- [Open MPI](https://www.open-mpi.org/): implementação de código aberto para
+  sistemas de memória distribuída.
+- [MPICH](https://www.mpich.org/): implementação de código aberto utilizada
+  também como base para outras distribuições MPI.
+- [MVAPICH](https://mvapich.cse.ohio-state.edu/): implementação voltada para
+  computação de alto desempenho, com suporte a redes de baixa latência.
+- [Intel MPI Library](https://www.intel.com/content/www/us/en/developer/tools/oneapi/mpi-library.html):
+  implementação distribuída pela Intel.
 
-Alguns compiladores comerciais, como o Intel e PGI, podem gerar código
-otimizado para diferentes arquiteturas de processadores em um único
-executável, aliviando a necessidade de geração de códigos binários
-separados para cada tipo de processador. O compilador de código aberto
-GNU só tem suporte para essa facilidade nas versões mais recentes. A
-seguir algumas das distribuições mais importantes:
+O desempenho e a disponibilidade de recursos dependem da versão da
+biblioteca, da plataforma, da rede de interconexão, do compilador e da
+aplicação. Para os exemplos introdutórios, Open MPI ou MPICH são escolhas
+adequadas. Em um cluster, recomenda-se utilizar a implementação e as
+versões indicadas pela administração do sistema.
 
--   OpenMPI - Mantida por um conjunto de diversos parceiros da área
-    acadêmica, de pesquisa e da indústria, incluindo AMD, Bull, Cisco
-    Systems, Centro de Computação de Alto Desempenho de Stuttgart
-    (HLRS), IBM, Intel, Laboratório Nacional de Los Alamos e NVIDIA.
-    Disponível em <https://www.open-mpi.org/>
+A especificação do padrão está disponível no [MPI Forum](https://www.mpi-forum.org/docs/).
+O suporte efetivo a cada recurso deve ser verificado na documentação da
+versão instalada.
 
--   MPICH - Mantida também por um conjunto de parceiros da área
-    acadêmica, de pesquisa e da indústria. Tem como alvo sistemas de
-    alto desempenho e suporta diversos compiladores, tais como GNU, LLVM
-    Clang, Intel, PGI e Sun Studio. Disponível em
-    <http://www.mpich.org/>
+### Instalação
 
--   MVAPICH2 - É uma implementação derivada da MPICH e mantida pela
-    Universidade Estadual de Ohio voltada para aplicações de alto
-    desempenho com uso de redes de interconexão tais como
-    OpenFabrics-IB, Omni-Path, OpenFabrics-iWARP, PSM e TCP/IP.
-    Disponível em <http://mvapich.cse.ohio-state.edu/>
-
--   Intel® MPI Library - uma biblioteca de troca de mensagens que
-    implementa a especificação MPICH de código aberto. Mantida e
-    distribuída pela Intel. Possui uma versão gratuita para estudantes,
-    acadêmicos e pesquisadores. Disponível em
-    <https://software.intel.com/en-us/qualify-for-free-software>
-
-O uso de programas paralelos adiciona um fator de complexidade relativo
-ao tipo de rede de interconexão utilizada pelo sistema de computação no
-qual o programa paralelo MPI vai ser executado. A maioria das
-implementações atuais do MPI inclui suporte para diversos tipos de rede
-em único programa executável, de modo que ele possa ser executado com
-diferentes tipos de rede de interconexão sem necessidade de
-recompilação.
-
-Dependendo do seu equipamento, de sua aplicação e dos recursos
-disponíveis, uma implementação pode ser melhor do que a outra.
-Essas distribuições evoluem ao longo do tempo mas, no momento da redação
-deste livro, as características a seguir podem ser destacadas.
-
-O OpenMPI é bastante flexível em termos de plataformas de *hardware*,
-com suporte para Infiniband, mas o desempenho global é ligeiramente
-inferior ao de outras implementações como Intel MPI e MVAPICH2. O
-OpenMPI também suporta a rede Cray Gemini, mas não é uma implementação
-oficialmente suportada pela Cray.
-
-O MPICH é uma implementação de referência, sendo considerada uma das
-implementações mais populares do padrão MPI, servindo de base para uma
-série de implementações derivadas como IBM MPI, Cray MPI, Intel MPI e
-MVAPICH, entre outras. Contudo, o seu suporte para InfiniBand é
-precário, ao contrário do OpenMPI. Mas suas variantes como Intel MPI e o
-MVAPICH2 possuem um suporte bastante eficiente para InfiniBand. Se
-considerarmos o conjunto da MPICH e suas variantes, o suporte de rede é
-extremamente variado, incluindo tanto o InfiniBand e redes de
-interconexão proprietárias como Cray Seastar, Gemini e Áries, como
-o IBM Blue Gene (/L, /P e /Q).
-
-O MVAPICH2 é otimizado para InfiniBand, mas ele não tem uma boa
-afinidade entre processos e cores em ambientes com múltiplas *threads*.
-
-O Intel MPI tem bom desempenho e bastante flexibilidade de uso, quanto
-aos tipos de processadores e redes suportadas, mas é um produto
-comercial que requer a aquisição de uma licença de uso. Além da
-Microsoft, é a única implementação MPI com suporte para o sistema
-operacional Windows.
-
-Em um eixo ortogonal ao suporte da plataforma de *hardware*, encontramos
-a cobertura do padrão MPI. Nesse sentido, a implementação MPICH é de
-longe muito superior. O MPICH foi a primeira implementação a suportar
-cada lançamento do padrão MPI, desde a versão MPI-1 até a MPI-3. O
-OpenMPI só recentemente suporta a versão MPI-3 e ainda assim
-parcialmente (não tem suporte para o formato "external32" do MPI I/O,
-por exemplo) e apresenta problemas em algumas plataformas. Tanto o
-OpenMPI como o MPICH possuem suporte completo para o
-MPI_THREAD_MULTIPLE, ou seja, se o processo é "multithreaded", múltiplas
-*threads* podem usar a biblioteca MPI sem restrições.
-
-Finalmente, em termos de gerenciamento de processos, onde o OpenMPI era
-bem melhor há algum tempo atrás, agora o novo gerenciador de processos
-do MPICH, o Hydra, é tão bom e tem a mesma usabilidade e facilidades que
-o ORTE, do OpenMPI. O velho gerenciado do MPICH, chamado MPD, era
-difícil de usar e sem muitas opções, mas foi tornado obsoleto já há
-alguns anos.
-
-Maiores informações sobre o OpenMPI e MPICH podem ser obtidas em
-<https://github.com/open-mpi/ompi/blob/master/README.md> e
-<https://www.mpich.org/documentation/guides/>, respectivamente.
-
-### Instalação 
-
-Vamos considerar como instalar e configurar as duas
-distribuições mais importantes disponíveis como software de código
-aberto e gratuitas: OpenMPI e MPICH. Felizmente a maioria das
-distribuições Linux já conta pacotes disponíveis para instalação dessas
-versões, o que torna muito mais fácil esta tarefa.
-
-#### Fedora, CentOS e similares 
-
-Basicamente, os diversos tipos de implementação MPI podem ser instalados
-diretamente a partir do repositório:
-
--   **OpenMPI**
-
-    ``` {}
-    $ sudo dnf install openmpi
-    $ sudo dnf install openmpi-devel
-    ```
-
--   **MPICH**
-
-    ``` {}
-    $ sudo dnf install mpich
-    $ sudo dnf install mpich-devel
-    ```
+Escolha **uma** implementação do MPI para compilar e executar os exemplos.
+Não misture os comandos e as bibliotecas de implementações distintas.
 
 #### Ubuntu, Debian e similares
 
--   **OpenMPI**
+Open MPI:
 
-    Basicamente, instalar o OpenMPI do repositório:
+```bash
+sudo apt update
+sudo apt install build-essential openmpi-bin libopenmpi-dev
+```
 
-    ``` {}
-    $ sudo apt-get install openmpi-bin
-    $ sudo apt-get install openmpi-doc
-    $ sudo apt-get install libopenmpi-dev
-    ```
+Ou, para MPICH:
 
--   **MPICH**
+```bash
+sudo apt update
+sudo apt install build-essential mpich libmpich-dev
+```
 
-    Instale o pacote MPICH diretamente do repositório:
+A documentação pode ser instalada separadamente, quando disponível.
+Para compilar programas Fortran, instale também um compilador Fortran
+(por exemplo, `gfortran`).
 
-    ``` {}
-    $ sudo apt-get install mpich
-    $ sudo apt-get install mpich-doc
-    $ sudo apt-get install libmpich-devel
-    ```
+#### Fedora e distribuições compatíveis
 
-#### MacOS 
+Open MPI:
 
--   **OpenMPI**
+```bash
+sudo dnf install gcc openmpi openmpi-devel
+```
 
-    A instalação automatizada do OpenMPI é possível no MacOS com a
-    instalação do programa *homebrew*, no endereço <https://brew.sh/>,
-    com o seguinte comando:
+Ou MPICH:
 
-    ``` {}
-    $ /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-    ```
+```bash
+sudo dnf install gcc mpich mpich-devel
+```
 
-    E então digitar o seguinte comando:
+Em distribuições que disponibilizam as implementações por módulos, pode
+ser necessário selecionar o módulo MPI antes de usar os comandos.
+Consulte `module avail` e carregue o módulo correspondente à implementação
+escolhida. Os nomes e a disponibilidade dos pacotes variam de acordo com
+a versão da distribuição e os repositórios habilitados.
 
-    ``` {}
-    $ brew install open-mpi
-    ```
+#### macOS
 
--   **MPICH**
+Instale o [Homebrew](https://brew.sh/) seguindo as instruções da página
+oficial. Se forem solicitadas as ferramentas de linha de comando do Xcode,
+siga a orientação do instalador.
 
-    A instalação automatizada do MPICH é possível no MacOS com a
-    instalação do programa *homebrew*, no endereço <https://brew.sh/>,
-    com o seguinte comando:
+Escolha uma das alternativas:
 
-    ``` {}
-    $ /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-    ```
+```bash
+brew install open-mpi
+```
 
-    E então digitar o seguinte comando:
+ou
 
-    ``` {}
-    $ brew install mpich
-    ```
+```bash
+brew install mpich
+```
+
+As duas fórmulas podem entrar em conflito por disponibilizarem os mesmos
+nomes de comandos. Não instale ambas para seguir este roteiro.
+Verifique também se o Homebrew está no `PATH`, especialmente em Macs
+com processadores Apple Silicon.
 
 #### Windows
 
-No Windows, a opção preferencial é usar o emulador de terminal Cygwin ou o Windows Subsystem 
-para Linux (WSL) para Windows 10. Ambos fornecem uma interface semelhante à maioria dos clusters HPC.
+Para os exemplos em C, recomenda-se utilizar o WSL 2 (*Windows Subsystem
+for Linux*) com uma distribuição Linux, como Ubuntu. Em uma instalação
+compatível do Windows, abra o PowerShell como administrador e siga as
+[instruções oficiais do WSL](https://learn.microsoft.com/pt-br/windows/wsl/install):
 
-Se você decidir usar o Cygwin, precisará instalar alguns pacotes usando o instalador do Cygwin. 
-Se você já tem o Cygwin instalado, você deve executar o instalador e certificar-se de que os 
-seguintes pacotes estejam selecionados:
-
-    - gcc-core e gcc-fortran
-    - openmpi, libopenmpi40, libopenmpihf08_40, libopenmpiusef08_40, openmpi-devel e openmpi-devel.
-    - zlib e zlib-devel
-    - make e cmake
-    - git
-    - vim ou seu editor de texto preferido
-
-Você pode verificar se funciona compilando qualquer programa C ou Fortran usando o compilador *mpicc* ou *mpifort*.
-
-No Windows, se você usar o Visual Studio, poderá instalar o Microsoft MPI. O download inclui dois arquivos, 
-*msmpisetup.exe* e *msmpisdk.msi*. Baixe e execute os dois instaladores. Siga estas instruções para criar um projeto 
-com o compilador e a biblioteca MPI.
-
-### Compilação 
-
-Para compilar um arquivo fonte prog.c, digite:
-
-``` {}
-$ mpicc -o prog prog.c
+```powershell
+wsl --install -d Ubuntu
 ```
 
-Para compilar um arquivo em Fortran, os seguintes comandos são
-possíveis:
+Após concluir a instalação, abra o terminal Ubuntu e utilize os comandos
+da seção Ubuntu/Debian. Alternativamente, para aplicações nativas do
+Windows, pode-se utilizar o [Microsoft MPI](https://learn.microsoft.com/en-us/message-passing-interface/microsoft-mpi),
+com seu ambiente de desenvolvimento apropriado.
 
-``` {}
-$ mpif77 -o prog prog.f
-$ mpif90 -o prog prog.f90
+### Compilação e execução local
+
+Verifique se os comandos estão disponíveis:
+
+```bash
+command -v mpicc
+command -v mpiexec
+mpiexec --version
 ```
 
-### Configurando o SSH 
+O comando `mpicc` é um *wrapper* que chama o compilador C com as opções
+necessárias à utilização da biblioteca MPI. Compile e execute o exemplo
+no mesmo ambiente MPI:
 
-Para a execução em ambientes com um pequeno número de máquinas
-conectadas via rede, é importante configurar o ambiente para que não
-seja necessário o uso de senhas cada vez que executarmos um comando em
-outra máquina. Para isso, deve-se criar e configurar o uso de chaves SSH
-para todas as máquinas da rede. Neste exemplo, assumimos que existem 2
-máquinas nomeadas como *maquina1* e *maquina2*, e um nome de usuário
-*gabriel*.
-
-Primeiro criamos o diretório \$HOME/.ssh com o comando:
-
-``` {}
-maquina1:~$ mkdir $HOME/.ssh
+```bash
+mpicc -O2 -o prog prog.c
+mpiexec -n 4 ./prog
 ```
 
-E em seguida geramos uma chave púbica e uma chave privada com o comando:
+O parâmetro `-n` indica o número de processos MPI que serão iniciados.
+Para Fortran, quando houver suporte instalado, utilize `mpifort`:
 
-``` {}
-maquina1:~$ ssh-keygen -t rsa -b 4096 -C "gabriel@exemplo.edu"
+```bash
+mpifort -O2 -o prog prog.f90
 ```
 
-Pressione a tecla "Entre" para responder às perguntas seguintes com o
-padrão.
+Não é necessária configuração de SSH para executar vários processos MPI
+em uma única máquina.
 
-``` {}
-Enter file in which to save the key (/home/gabriel/.ssh/id_rsa): [Press enter]
-Enter passphrase (empty for no passphrase): [Type a passphrase]
-Enter same passphrase again: [Type passphrase again]
-Your identification has been saved in /home/gabriel/.ssh/id_rsa.
-Your public key has been saved in /home/gabriel/.ssh/id_rsa.pub.
-The key fingerprint is:
-01:0f:f4:3b:ca:85:d6:17:a1:7d:f0:68:9d:f0:a2:db Seu_email@exemplo.edu
+### Configurando o SSH
+
+Esta etapa é necessária apenas em ambientes de múltiplas máquinas que
+utilizam SSH para iniciar os processos MPI. Em clusters com gerenciadores
+de recursos, como Slurm, siga as orientações do administrador; normalmente
+não é necessário configurar o SSH para cada exercício.
+
+Para um pequeno ambiente de duas máquinas, `maquina1` e `maquina2`,
+é possível configurar autenticação por chave pública, desde que haja
+autorização para acesso às duas máquinas e o servidor SSH esteja ativo.
+
+Na máquina 1, gere um par de chaves próprias para o laboratório,
+sem sobrescrever chaves existentes:
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_mpi -C "mpi-laboratorio"
+ssh-copy-id -i ~/.ssh/id_ed25519_mpi.pub gabriel@maquina2
 ```
 
-Copie agora a chave pública, $id\_rsa.pub$, para o arquivo
-$authorized\_keys$ de modo a permitir o acesso a essa máquina.
+Se `ssh-copy-id` não estiver disponível, instale a chave **pública**
+no arquivo `~/.ssh/authorized_keys` da máquina remota, conforme a
+documentação do OpenSSH.
 
-``` {}
-maquina1:~$ cd ~/.ssh
-maquina1:~/.ssh$ cat id_rsa.pub >> authorized_keys
+O arquivo sem a extensão `.pub` é a chave privada e deve permanecer na
+máquina onde foi gerado. Não a copie para outros nós. Caso a chave esteja
+protegida por frase secreta, utilize o agente SSH ou o mecanismo autorizado
+no ambiente.
+
+Para que o SSH selecione essa chave, pode-se acrescentar ao arquivo
+`~/.ssh/config` na máquina 1:
+
+```sshconfig
+Host maquina2
+    User gabriel
+    IdentityFile ~/.ssh/id_ed25519_mpi
 ```
 
-Na máquina 2, deve ser criado também um diretório \midtilde{~}$/.ssh$, novamente
-com o comando:
+Teste primeiro uma conexão normal, verificando a identidade da máquina
+remota. Em seguida, verifique se a conexão pode ocorrer sem interação:
 
-``` {}
-maquina2:~$ mkdir ~/.ssh
+```bash
+ssh -o BatchMode=yes maquina2 hostname
 ```
 
-Agora, você deve enviar a chave privada, $id\_rsa$, e a chave pública
-$id\_rsa.pub$, da máquina 1 para máquina 2, usando o comando *scp* para
-isso:
+Alguns lançadores MPI precisam estabelecer conexões também entre nós.
+Se necessário, repita o procedimento nos demais nós, gerando chaves
+independentes e distribuindo apenas suas chaves públicas. Verifique a
+conectividade nos sentidos exigidos pela implementação.
 
-``` {}
-maquina1:~$ scp ~/.ssh/id_rsa gabriel@maquina2:~/.ssh/
-maquina1:~$ scp ~/.ssh/id_rsa.pub gabriel@maquina2:~/.ssh/
+Referências:
+[OpenSSH](https://man.openbsd.org/ssh) e
+[Open MPI: lançamento por SSH](https://docs.open-mpi.org/en/v5.0.x/launching-apps/ssh.html).
+
+### Executando um programa em múltiplas máquinas
+
+Em um ambiente não gerenciado, o executável e as bibliotecas utilizadas
+devem estar acessíveis em todos os nós (por exemplo, em um sistema de
+arquivos compartilhado). Verifique também se os nomes das máquinas são
+resolvidos corretamente.
+
+**Open MPI:** crie um arquivo `hosts-openmpi`:
+
+```text
+maquina1 slots=2
+maquina2 slots=2
 ```
 
-Agora, copie o arquivo $id\_rsa.pub$ para o arquivo $authorized\_keys$,
-de modo que a máquina 1 possa fazer acesso à maquina 2 sem uso de senha:
-
-``` {}
-maquina2:~$ cd ~/.ssh
-maquina2:~/.ssh$ cat id_rsa.pub >> authorized_keys
+```bash
+mpiexec --hostfile hosts-openmpi -n 4 ./prog
 ```
 
-#### Executando um programa 
+O campo `slots` especifica a quantidade de posições disponíveis para
+processos MPI naquele nó. A distribuição e a afinidade também dependem
+das opções de mapeamento e vinculação.
 
-Para executar o programa, digamos, com 4 processos, devemos copiar o
-executável para o seu diretório de trabalho e digitar:
+**MPICH (Hydra):** crie um arquivo `hosts-mpich`:
 
-``` {}
-$ mipexec -n 4 prog
+```text
+maquina1:2
+maquina2:2
 ```
 
-O comando $mpiexec$ permite opções mais elaboradas:
-
-``` {}
-$ mpiexec -n 1 -host paraty : -n 19 prog
+```bash
+mpiexec -f hosts-mpich -n 4 ./prog
 ```
 
-Dispara o processo com ranque 0 na máquina "paraty" e outros 19
-processos divididos entre as demais máquinas. Para executar através de
-múltiplas máquinas:
+A sintaxe do arquivo e as opções do lançador não são padronizadas pelo
+MPI. Consulte a documentação da implementação:
+[Open MPI](https://docs.open-mpi.org/en/v5.0.x/launching-apps/scheduling.html)
+e [MPICH](https://www.mpich.org/documentation/guides/).
 
-``` {}
-$ mpiexec --hostfile hostfile -n 4 prog
+### Gerenciadores de recursos
+
+Em clusters gerenciados, solicite os recursos ao escalonador e utilize
+o procedimento de execução MPI recomendado pelo centro de computação.
+O gerenciador pode fornecer a lista dos nós e a quantidade de processos.
+
+Por exemplo, em um cluster com Slurm e integração MPI/PMI ou PMIx
+compatível com `srun`, um script simples para quatro processos em dois
+nós é:
+
+```bash
+#!/bin/bash
+#SBATCH --job-name=exemplo_mpi
+#SBATCH --nodes=2
+#SBATCH --ntasks=4
+#SBATCH --ntasks-per-node=2
+#SBATCH --time=00:05:00
+
+srun ./prog
 ```
 
-Onde *hostfile* é um arquivo contendo o nome ou IP das máquinas onde
-deseja executar a aplicação, por exemplo:
+Submeta o script com `sbatch exemplo.slurm`. Podem ser necessários
+parâmetros adicionais, como partição, conta, módulo MPI ou opção
+`--mpi`, específicos do cluster. Em algumas instalações, a orientação
+é utilizar `mpirun` dentro da alocação, em vez de `srun`.
+Consulte o [guia do Slurm](https://slurm.schedmd.com/quickstart.html).
 
-``` {}
-paraty:2
-charitas:3
-barra:2
-```
+Para instalações PBS Professional/OpenPBS, um exemplo de solicitação
+correspondente, sujeito à configuração do cluster, é:
 
-Onde o número ao lado do nome de cada máquina indica o total de
-processos a serem executados. Os comentários neste arquivo são
-precedidos com o caractere "\#". Para saber mais opções, digite:
-
-``` {}
-$ mpiexec --help
-```
-
-#### Gerenciador de Recursos 
-
-Gerenciadores de recursos como SGE, PBS, SLURM são comuns em muitos
-*clusters* gerenciados. Nesse caso, o MPI detecta a sua existência e
-interage automaticamente com eles. No caso do PBS, você pode criar um
-arquivo *script* como a seguir:
-
-``` {}
-# declarar um nome para esta tarefa como sample_job
-#PBS -N my_parallel_job
-# solicita que a tarefa seja executada na fila com nome parallel
-#PBS -q parallel
-# solicita um total de 4 processadores para esta tarefa (2 nós e 2 processadores por nó)
-#PBS -l nodes=2:ppn=2
-# solicita 4 horas de tempo de processador
-#PBS -l cput=0:04:00
-# combina a saída padrão e a saída de erro do PBS
+```bash
+#!/bin/bash
+#PBS -N exemplo_mpi
+#PBS -l select=2:ncpus=2:mpiprocs=2
+#PBS -l walltime=00:05:00
 #PBS -j oe
-# envia um email quando a tarefa inicia e quando ela termina e aborta
-#PBS -m bea
-# especifica o seu endereço de e-mail
-#PBS -M John.Smith@dartmouth.edu
-#muda para o diretório onde a sua tarefa vai ser submetida
-cd $PBS_O_WORKDIR
-#inclui o caminho completo com o nome do programa MPI a ser executado
-mpirun -machinefile $PBS_NODEFILE -np 4 /path_to_executable/program_name
-exit 0
+
+cd "$PBS_O_WORKDIR" || exit 1
+mpiexec -n 4 ./prog
 ```
 
-As tarefas podem ser submetidas como:
-
-``` {}
-$ qsub -l nodes=2:ppn=2 teste.sub
-```
-
-O **mpiexec** vai saber automaticamente da existência do PBS no sistema
-e pergunta o número total de processadores alocados (4 no caso), e quais
-nós foram alocados para o processamento da tarefa. O uso é similar para
-outros gerenciadores de recurso. Mais opções para o comando **qsub**
-podem ser encontradas em <https://www.jlab.org/hpc/PBS/qsub.html>.
+Submeta com `qsub exemplo.pbs`. Este exemplo pressupõe uma instalação
+MPI integrada ao PBS. Dependendo do ambiente, pode ser necessário
+utilizar o arquivo `PBS_NODEFILE` explicitamente. As opções de
+solicitação de recursos diferem entre PBS Professional/OpenPBS e
+implementações como Torque: consulte as instruções do seu cluster.
